@@ -235,7 +235,12 @@ function dibujarMundo() {
         }
         if (enClave && S.clave.tipo === 'cambia') anillo(cx, V.yW - (S.movil === 'persona' ? 30 : 18) * k, (S.movil === 'persona' ? 42 : 52) * k);
         // rótulo, cronómetro y velocímetro
-        rotuloEsc(14 * k, 14 * k, textoRotulo(m), 13.5 * Math.max(k, 0.85));
+        {   // el rótulo no se mete bajo el velocímetro: si no cabe, pierde su última parte
+            const fsR = 13.5 * Math.max(k, 0.85), wMax = (m ? W - 90 : W - 260) - 14 * k - 22;
+            let tR = textoRotulo(m);
+            while (anchoT(tR, { fs: fsR, sys: true }) > wMax && tR.includes(' · ')) tR = tR.slice(0, tR.lastIndexOf(' · '));
+            rotuloEsc(14 * k, 14 * k, tR, fsR);
+        }
         const cs = m ? 0.6 : 1;
         cronometro(W - cs * 112 - (m ? 10 : 16), m ? 12 : 16, fx(Math.min(t, mv.T), 2) + ' s', cs);
         if (!m && S.modo !== 'copia') velocimetro(W - 112 - 16 - 62, 56, 44, Math.abs(e.v) * 3.6, maxVelocimetro(), i18n.t('rapidez'));
@@ -464,7 +469,12 @@ function papel(x, y, w, h, o, grande) {
     const fs = grande ? 19 : 13.5;
     T(x + (grande ? 22 : 14), y + (grande ? 30 : 20), o.tit, { fs, w: 700, c: THEME.paperInk });
     const wt = anchoT(o.tit, { fs, w: 700 });
-    if (o.sub) T(x + (grande ? 22 : 14) + wt + 8, y + (grande ? 30 : 20), o.sub, { fs: caber(o.sub, w - wt - (grande ? 110 : 70), { fs: grande ? 15 : 12, w: 500, sys: true }), w: 500, c: THEME.fun ? '#4d6b85' : THEME.paperInk, sys: true });
+    if (o.sub) {   // si no cabe legible, se queda con lo que va tras « · »
+        const wS = w - wt - (grande ? 110 : 70), oS = { fs: grande ? 15 : 12, w: 500, sys: true };
+        let sub = o.sub;
+        if (anchoT(sub, Object.assign({}, oS, { fs: 11 })) > wS && sub.includes(' · ')) sub = sub.slice(sub.indexOf(' · ') + 3);
+        T(x + (grande ? 22 : 14) + wt + 8, y + (grande ? 30 : 20), sub, { fs: caber(sub, wS, oS), w: 500, c: THEME.fun ? '#4d6b85' : THEME.paperInk, sys: true });
+    }
 }
 function grafica(x, y, w, h, o, gr = {}) {
     const G = !!gr.grande;
@@ -491,7 +501,12 @@ function grafica(x, y, w, h, o, gr = {}) {
     for (let t = 0; t < t1; t += G ? 2 : 4) T(X(t), B + (G ? 21 : 14), String(t), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
     T(Rr, B + (G ? 21 : 14), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
     const lys = G ? (() => { const a = []; for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) a.push(v); return a; })() : o.ly;
-    lys.forEach(v => T(L - 5, Y(v) + 4, n1(v, 0), { fs: fsE, a: 'end', c: THEME.paperInk, sys: true }));
+    // marcas del eje vertical sin pisarse: primero el 0, luego las demás si queda sitio
+    const sep = letraLegible(fsE) + 1, puestas = [];
+    [...lys].sort((a, b) => (Math.abs(a) > 1e-9) - (Math.abs(b) > 1e-9)).forEach(v => {
+        if (puestas.every(u => Math.abs(Y(u) - Y(v)) >= sep)) puestas.push(v);
+    });
+    puestas.forEach(v => T(L - 5, Y(v) + 4, n1(v, 0), { fs: fsE, a: 'end', c: THEME.paperInk, sys: true }));
     recortar(R(L - 6, Tp - 8, Rr - L + 12, B - Tp + 16), () => {
         if (o.area) {   // área bajo la v‑t hasta el instante
             const mv = o.area.mv, M = mv.m; let d = `M${X(0)} ${Y(0)}`;

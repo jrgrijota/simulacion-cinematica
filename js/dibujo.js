@@ -117,9 +117,9 @@ function anillo(x, y, r) {
 }
 // Rótulo gris de la escena (qué es cada cosa)
 function rotuloEsc(x, y, t, fs = 13.5) {
-    const w = anchoT(t, { fs, sys: true }) + 22, h = fs + 12;
+    const lf = letraLegible(fs), w = anchoT(t, { fs, sys: true }) + 22, h = lf + 12;
     forma(R(x, y, w, h, h / 2), { f: '#0b2236', fo: 0.72 });
-    T(x + 11, y + fs + 3.5, t, { fs, c: '#cfe3f3', sys: true });
+    T(x + 11, y + lf + 3.5, t, { fs, c: '#cfe3f3', sys: true });
 }
 // Cronómetro de pizarra, de frente
 function cronometro(x, y, t, sc = 1) {
