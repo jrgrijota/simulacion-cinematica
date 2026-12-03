@@ -476,49 +476,75 @@ function papel(x, y, w, h, o, grande) {
         T(x + (grande ? 22 : 14) + wt + 8, y + (grande ? 30 : 20), sub, { fs: caber(sub, wS, oS), w: 500, c: THEME.fun ? '#4d6b85' : THEME.paperInk, sys: true });
     }
 }
+// Capa fija de cada gráfica (papel, título, rejilla, ejes y números) en un lienzo en caché.
+// Solo se copia tras 3 fotogramas con la misma clave (estado, idioma, tema, tamaño, densidad y fuentes).
+const CAPAS_GRAF = {};
+function capaGraf(id, clave, x, y, w, h, pinta) {
+    const c = CAPAS_GRAF[id] || (CAPAS_GRAF[id] = { clave: '', n: 0, cv: null, ok: false });
+    if (c.clave !== clave) { c.clave = clave; c.n = 0; c.ok = false; }
+    if (!c.ok && ++c.n >= 3 && !CTX_FUERA) {
+        const pd = pixelDensity(), mx = 4, my = 4, W = w + 14, H = h + 14;
+        const cv = c.cv || document.createElement('canvas');
+        cv.width = Math.ceil(W * pd); cv.height = Math.ceil(H * pd);
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(pd, 0, 0, pd, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.translate(mx - x, my - y);
+        CTX_FUERA = ctx;
+        try { pinta(); } finally { CTX_FUERA = null; }
+        c.cv = cv; c.ok = true; c.W = W; c.H = H; c.mx = mx; c.my = my;
+    }
+    if (c.ok) drawingContext.drawImage(c.cv, x - c.mx, y - c.my, c.W, c.H);
+    else pinta();
+}
 function grafica(x, y, w, h, o, gr = {}) {
     const G = !!gr.grande;
-    papel(x, y, w, h, o, G);
-    if (o.nota) {
-        const fs = G ? 17 : 13.5, lin = partir(o.nota, w - 32, { fs, sys: true });
-        lin.forEach((l, i) => T(x + 16, y + (G ? 62 : 46) + i * fs * 1.4, l, { fs, c: THEME.paperInk, sys: true }));
-        return;
-    }
     const L = x + (G ? 60 : 40), Rr = x + w - (G ? 24 : 12), Tp = y + (G ? 52 : 32), B = y + h - (G ? 34 : 20);
     const t1 = T_MAX, X = (t) => L + t / t1 * (Rr - L), Y = (v) => B - (v - o.y0) / (o.y1 - o.y0) * (B - Tp);
     const dt = 2, fsE = G ? 15 : 11.5;
-    if (G) {   // ampliada: cuadrícula más fina, a medio paso
-        let fina = '';
-        for (let t = 1; t <= t1; t += 2) fina += `M${X(t)} ${Tp}V${B}`;
-        for (let v = o.y0 + o.dy / 2; v <= o.y1; v += o.dy) fina += `M${L} ${Y(v)}H${Rr}`;
-        forma(fina, { s: THEME.paperGrid, sw: 1, op: 0.55 });
-    }
-    let rej = '';
-    for (let t = 0; t <= t1 + 1e-9; t += dt) rej += `M${X(t)} ${Tp}V${B}`;
-    for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.abs(v) > 1e-9) rej += `M${L} ${Y(v)}H${Rr}`;
-    forma(rej, { s: THEME.paperGrid, sw: 1 });
-    forma(`M${L} ${Y(0)}H${Rr}`, { s: THEME.ejePapel, sw: 1.8 });
-    for (let t = 0; t < t1; t += G ? 2 : 4) T(X(t), B + (G ? 21 : 14), String(t), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
-    T(Rr, B + (G ? 21 : 14), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
-    const lys = G ? (() => { const a = []; for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) a.push(v); return a; })() : o.ly;
-    // marcas del eje vertical sin pisarse: primero el 0, luego las demás si queda sitio
-    const sep = letraLegible(fsE) + 1, puestas = [];
-    [...lys].sort((a, b) => (Math.abs(a) > 1e-9) - (Math.abs(b) > 1e-9)).forEach(v => {
-        if (puestas.every(u => Math.abs(Y(u) - Y(v)) >= sep)) puestas.push(v);
+    const clave = [G ? gr.id || 'G' : 'p', x, y, w, h, o.tit, o.sub, o.nota || '', o.y0, o.y1, o.dy, o.ly.join(','), pixelDensity(), i18n.lang || '',
+        THEME.fun ? 1 : 0, THEME.paper, THEME.paperLine, THEME.paperGrid, THEME.ejePapel, THEME.paperInk, LAY.movil ? 1 : 0, document.fonts && document.fonts.status].join('|');
+    capaGraf(G ? 'G' + (gr.id || '') : 'g' + (o.k), clave, x, y, w, h, () => {
+        papel(x, y, w, h, o, G);
+        if (o.nota) {
+            const fs = G ? 17 : 13.5, lin = partir(o.nota, w - 32, { fs, sys: true });
+            lin.forEach((l, i) => T(x + 16, y + (G ? 62 : 46) + i * fs * 1.4, l, { fs, c: THEME.paperInk, sys: true }));
+            return;
+        }
+        if (G) {   // ampliada: cuadrícula más fina, a medio paso
+            let fina = '';
+            for (let t = 1; t <= t1; t += 2) fina += `M${X(t)} ${Tp}V${B}`;
+            for (let v = o.y0 + o.dy / 2; v <= o.y1; v += o.dy) fina += `M${L} ${Y(v)}H${Rr}`;
+            forma(fina, { s: THEME.paperGrid, sw: 1, op: 0.55 });
+        }
+        let rej = '';
+        for (let t = 0; t <= t1 + 1e-9; t += dt) rej += `M${X(t)} ${Tp}V${B}`;
+        for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.abs(v) > 1e-9) rej += `M${L} ${Y(v)}H${Rr}`;
+        forma(rej, { s: THEME.paperGrid, sw: 1 });
+        forma(`M${L} ${Y(0)}H${Rr}`, { s: THEME.ejePapel, sw: 1.8 });
+        for (let t = 0; t < t1; t += G ? 2 : 4) T(X(t), B + (G ? 21 : 14), String(t), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
+        T(Rr, B + (G ? 21 : 14), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
+        const lys = G ? (() => { const a = []; for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) a.push(v); return a; })() : o.ly;
+        // marcas del eje vertical sin pisarse: primero el 0, luego las demás si queda sitio
+        const sep = letraLegible(fsE) + 1, puestas = [];
+        [...lys].sort((a, b) => (Math.abs(a) > 1e-9) - (Math.abs(b) > 1e-9)).forEach(v => {
+            if (puestas.every(u => Math.abs(Y(u) - Y(v)) >= sep)) puestas.push(v);
+        });
+        puestas.forEach(v => T(L - 5, Y(v) + 4, n1(v, 0), { fs: fsE, a: 'end', c: THEME.paperInk, sys: true }));
     });
-    puestas.forEach(v => T(L - 5, Y(v) + 4, n1(v, 0), { fs: fsE, a: 'end', c: THEME.paperInk, sys: true }));
+    if (o.nota) return;
     recortar(R(L - 6, Tp - 8, Rr - L + 12, B - Tp + 16), () => {
         if (o.area) {   // área bajo la v‑t hasta el instante
-            const mv = o.area.mv, M = mv.m; let d = `M${X(0)} ${Y(0)}`;
-            for (let i = 0; i < M.t.length && M.t[i] <= o.area.t1; i++) d += `L${X(M.t[i])} ${Y(M.v[i])}`;
+            const mv = o.area.mv, M = mv.m, d = new Path2D(); d.moveTo(X(0), Y(0));
+            for (let i = 0; i < M.t.length && M.t[i] <= o.area.t1; i++) d.lineTo(X(M.t[i]), Y(M.v[i]));
             const e = mv.at(o.area.t1);
-            d += `L${X(o.area.t1)} ${Y(e.v)}L${X(o.area.t1)} ${Y(0)}Z`;
+            d.lineTo(X(o.area.t1), Y(e.v)); d.lineTo(X(o.area.t1), Y(0)); d.closePath();
             forma(d, { f: THEME.gV, op: 0.22 });
         }
         o.series.forEach(se => serie(se, X, Y, G));
         if (o.tang) {
             const { t, v, m } = o.tang, d = 3.2;
-            const p = `M${X(t - d)} ${Y(v - m * d)}L${X(t + d)} ${Y(v + m * d)}`;
+            const p = new Path2D(); p.moveTo(X(t - d), Y(v - m * d)); p.lineTo(X(t + d), Y(v + m * d));
             forma(p, { s: THEME.fun ? '#ffd84a' : THEME.tang, sw: 6, lc: 'round', op: 0.55 });
             forma(p, { s: THEME.tang, sw: 2, lc: 'round' });
         }
@@ -533,7 +559,7 @@ function grafica(x, y, w, h, o, gr = {}) {
     }
     // línea del instante (se arrastra)
     const xc = X(Math.min(S.t, t1));
-    forma(`M${xc} ${Tp - 6}V${B}`, { s: THEME.cursor, sw: 2.6 });
+    { const pc = new Path2D(); pc.moveTo(xc, Tp - 6); pc.lineTo(xc, B); forma(pc, { s: THEME.cursor, sw: 2.6 }); }
     if (o.anillo) { forma(E(X(o.anillo.t), Y(o.anillo.v), 11, 11), { s: INK, sw: 6 }); forma(E(X(o.anillo.t), Y(o.anillo.v), 11, 11), { s: CF.cam, sw: 3 }); }
     o.chips.forEach(c => etiquetaPapel(X(c.t) + (c.dx || 0), Y(c.v) + (c.dy || 0), c.lab, c.col, G ? 15 : 12.5, true));
     if (G) lecturaGrafica(o, { L, Rr, Tp, B, X, Y, xc });
@@ -546,11 +572,12 @@ function serie(se, X, Y, G) {
     if (se.k === 'a' && mv.analitico === false) return;
     const tFin = Math.min(se.t1, mv.T);
     const trazo = (ta, tb) => {
-        let d = '', i = 0;
+        const d = new Path2D();   // Path2D directo: se mueve en cada fotograma
+        let i = 0;
         while (i < M.t.length && M.t[i] < ta) i++;
-        const e0 = mv.at(ta); d = `M${X(ta).toFixed(1)} ${Y(e0[se.k] ?? 0).toFixed(1)}`;
-        for (; i < M.t.length && M.t[i] <= tb; i++) d += `L${X(M.t[i]).toFixed(1)} ${Y(arr[i]).toFixed(1)}`;
-        const e1 = mv.at(tb); d += `L${X(tb).toFixed(1)} ${Y(e1[se.k] ?? 0).toFixed(1)}`;
+        const e0 = mv.at(ta); d.moveTo(X(ta), Y(e0[se.k] ?? 0));
+        for (; i < M.t.length && M.t[i] <= tb; i++) d.lineTo(X(M.t[i]), Y(arr[i]));
+        const e1 = mv.at(tb); d.lineTo(X(tb), Y(e1[se.k] ?? 0));
         return d;
     };
     if (se.tipo === 'gris') { forma(trazo(0, mv.T), { s: '#8496a6', sw: 2.4, lj: 'round', op: 0.8 }); return; }
@@ -664,13 +691,13 @@ function alMomentoClave(ev) {
         S.sello = { t: i18n.t('¡DA LA VUELTA!'), sub: i18n.t('v = 0, pero a = {a} m/s²', { a: n1(e.a, 1) }), x: 318, clave: true };
         S.tSello = millis();
         anunciar({ tag: 'vuelta-' + Date.now(), txt: i18n.t('Da la vuelta: v = 0 solo un instante, pero la aceleración sigue siendo {a} m/s².', { a: n1(e.a, 1) }) });
-        if (S.modo === 'explorar') RETOS_ESCENA.hecho('vuelta');
+        if (S.modo === 'explorar') retoConseguido('vuelta');
     } else if (ev.tipo === 'cambia') {
         anunciar({ tag: 'cambia-' + Date.now(), txt: i18n.t('Cambia de sentido de golpe: la velocidad pasa de un signo al otro.') });
     } else {
         anunciar({ tag: 'para-' + Date.now(), txt: i18n.t('Se para: v = 0.') });
         if (S.modo === 'explorar' && S.escenario === 'semaforo' && S.movil === 'coche' && Math.abs(e.x - S.linea) <= 0.5) {
-            RETOS_ESCENA.hecho('linea');
+            retoConseguido('linea');
             S.sello = { t: i18n.t('¡JUSTO EN LA LÍNEA!'), sub: i18n.t('se para en x = {x} m', { x: n1(e.x) }), x: 318, clave: true };
             S.tSello = millis();
         }
@@ -735,12 +762,16 @@ function alTerminar() {
 }
 
 // ═════════ ★ RETOS ═════════
+// Un reto solo cuenta si alguien ha tocado la escena (ratón, dedo o teclado reales): un enlace con
+// ?ejemplo=…&t=… arranca solo la animación y no debe dar retos por sí mismo.
+let HUMANO_TOCO = false;
+function retoConseguido(id) { if (HUMANO_TOCO) RETOS_ESCENA.hecho(id); }
 function comprobarRetos() {
     const mv = S.mov; if (!mv || !mv.m) return;
     // una velocidad negativa cuya rapidez aumenta (v y a negativas a la vez)
     if (mv.segs && mv.segs.some(s => s.a < 0 && (s.v0 < 0 || s.v0 + s.a * (s.t1 - s.t0) < -0.5) && !s.parado)) {
         const ok = mv.m.v.some((v, i) => v < -0.3 && mv.m.a[i] < -0.01);
-        if (ok) RETOS_ESCENA.hecho('negativa');
+        if (ok) retoConseguido('negativa');
     }
 }
 
@@ -913,7 +944,7 @@ function avanzarMano() {
         setEstado('fin');
         $('btn-grabar').querySelector('.txt-g').textContent = i18n.t('Grabar de nuevo');
         const p = Math.round(100 * h.dentro / T_MAX);
-        if (h.objetivo && p > 80) RETOS_ESCENA.hecho('mano');
+        if (h.objetivo && p > 80) retoConseguido('mano');
         anunciar({ tag: 'fin-mano-' + Date.now(), txt: h.objetivo ? i18n.t('Fin de la grabación. Has estado dentro de la franja el {p} % del tiempo.', { p }) : i18n.t('Fin de la grabación: 20 s.') });
         actualizarEcuaciones();
     }
@@ -1054,10 +1085,12 @@ function draw() {
 function marcar(sel, activo, attr = 'aria-checked') {
     document.querySelectorAll(sel).forEach(b => { const on = activo(b); b.classList.toggle('active', on); if (b.hasAttribute(attr)) b.setAttribute(attr, String(on)); });
 }
+let _INST = { txt: '', v: null };
 function mostrarInstante() {
-    $('val-instante').textContent = fx(S.t, 2) + ' s';
-    const sl = $('slider-instante');
-    if (document.activeElement !== sl) sl.value = Math.round(S.t * 10);
+    const txt = fx(S.t, 2) + ' s';
+    if (txt !== _INST.txt) { _INST.txt = txt; $('val-instante').textContent = txt; }
+    const sl = $('slider-instante'), v = Math.round(S.t * 10);
+    if (document.activeElement !== sl && v !== _INST.v) { _INST.v = v; sl.value = v; }
 }
 function actualizarInsignias() {
     const x0 = +$('slider-x0').value, v0 = +$('slider-v0').value, a = +$('slider-a').value;
@@ -1170,6 +1203,8 @@ function enCalle(p) {
     return !S.zoom && p.x >= 0 && p.x <= V.W && p.y >= V.yR - 60 * V.k && p.y <= V.H;
 }
 function iniciarEventos(cv) {
+    ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, (e) => { if (e.isTrusted) HUMANO_TOCO = true; }, true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) noLoop(); else loop(); });
     document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => cambiarModo(b.dataset.modo)));
     document.querySelectorAll('[data-tipo]').forEach(b => b.addEventListener('click', () => {
         const t = b.dataset.tipo;

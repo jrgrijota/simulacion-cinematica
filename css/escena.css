@@ -227,6 +227,7 @@ body.theme-contrast .mandos-cine .mag-a { color: #ff7777 !important; }
     .barra-sus > * { order: 0 !important; }
     .barra-sus .carril.tipos { flex: 0 0 140px; }
     .barra-sus .tipos .carril-btn { flex: 1; justify-content: center; padding: 0 6px; }
+    .barra-sus .tipos .solo-copia { display: none; }   /* «· 2.º» no cabe en 390 px */
     .barra-sus .carril.moviles { flex: 0 0 calc(100% - 148px); display: flex; }
     .barra-sus .moviles .carril-btn { flex: 1; justify-content: center; padding: 0 6px; gap: 4px; }
     .ico-movil { width: 26px; height: 20px; }
@@ -252,7 +253,7 @@ body.theme-contrast .mandos-cine .mag-a { color: #ff7777 !important; }
     .mandos-cine .fila-tramos-cab { flex-wrap: wrap; height: auto; gap: calc(var(--u) * 8); }
     .mandos-cine .fila-tramos { flex-wrap: wrap; }
     .tramos { flex: 1 1 100%; flex-wrap: wrap; }
-    .tramo { flex: 1 1 calc(50% - var(--u) * 8); max-width: none; }
+    .tramo { flex: 1 1 100%; max-width: none; }   /* uno por fila: «m/s» y × no caben en media fila */
     .mandos-cine #btn-add-tramo { flex: 1; }
     .mandos-cine .boton-comprobar { flex: 1.4; min-width: 0; }
     .mandos-cine .selector-seguir { width: 100%; }

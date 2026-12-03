@@ -52,12 +52,25 @@ function TL(x, y, s, o) {
     if (ls && 'letterSpacing' in ctx) { ctx.letterSpacing = ls + 'px'; T(x, y, s, o); ctx.letterSpacing = '0px'; }
     else T(x, y, s, o);
 }
-function caber(s, w, o) { let fs = o.fs; while (fs > 9 && anchoT(s, Object.assign({}, o, { fs })) > w) fs -= 0.5; return fs; }
+// caber y partir miden texto: se memorizan (se vacía al cargar fuentes o cambiar de móvil a escritorio)
+const _MEDIDAS_TXT = new Map();
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => _MEDIDAS_TXT.clear());
+function _medida(tipo, s, w, o, calc) {
+    const k = tipo + '|' + s + '|' + Math.round(w * 4) + '|' + (o.fs || 16) + '|' + (o.w || 500) + '|' + (o.sys ? 1 : 0) + '|' + (typeof LAY !== 'undefined' && LAY && LAY.movil ? 1 : 0) + '|' + (THEME.fun ? 1 : 0);
+    let r = _MEDIDAS_TXT.get(k);
+    if (r === undefined) { if (_MEDIDAS_TXT.size > 600) _MEDIDAS_TXT.clear(); r = calc(); _MEDIDAS_TXT.set(k, r); }
+    return r;
+}
+function caber(s, w, o) {
+    return _medida('c', s, w, o, () => { let fs = o.fs; while (fs > 9 && anchoT(s, Object.assign({}, o, { fs })) > w) fs -= 0.5; return fs; });
+}
 function partir(txt, w, o) {
-    const pal = pegarUnidades(txt).split(/[ \t\n]+/), out = []; let l = '';
-    for (const p of pal) { const pr = l ? l + ' ' + p : p; if (l && anchoT(pr, o) > w) { out.push(l); l = p; } else l = pr; }
-    if (l) out.push(l);
-    return out;
+    return _medida('p', txt, w, o, () => {
+        const pal = pegarUnidades(txt).split(/[ \t\n]+/), out = []; let l = '';
+        for (const p of pal) { const pr = l ? l + ' ' + p : p; if (l && anchoT(pr, o) > w) { out.push(l); l = p; } else l = pr; }
+        if (l) out.push(l);
+        return out;
+    });
 }
 
 // ── Piezas de interfaz dibujadas ───────────────────────────────────
