@@ -1000,8 +1000,10 @@ function actualizarEcuaciones() {
 }
 
 // ═════════ ENLACE PARA CLASE ═════════
-function urlClase() {
-    const p = new URLSearchParams(), num = (v) => String(+(+v).toFixed(2));
+// Los mismos nombres que lee aplicarParametrosUrl; la ruta y el panel los pone js/escena-comun.js (apartado 11).
+// El ritmo, la pausa y t son de esta escena (TIEMPO.ui es null: la pieza común no añade nada).
+function parametrosClase(p) {
+    const num = (v) => String(+(+v).toFixed(2));
     p.set('modo', { explorar: 'explorar', copia: 'copia', mano: 'mano' }[S.modo]);
     if (S.modo === 'explorar') {
         if (S.ejemplo) p.set('ejemplo', S.ejemplo);
@@ -1016,30 +1018,14 @@ function urlClase() {
     p.set('movil', S.movil);
     if (S.ritmo !== 1) p.set('ritmo', String(S.ritmo));
     if (S.modo !== 'mano' && S.t > 0) { p.set('t', num(S.t)); p.set('pausa', '1'); }
-    return 'https://simulaciencia.es/simulaciones/cinematica/?' + p.toString();
 }
-function notaEnlace() {
-    const partes = [];
-    if (S.modo === 'copia') partes.push(S.copia.n ? i18n.t('abrirá el reto {n}', { n: S.copia.n }) : i18n.t('abrirá «Copia la gráfica» en libre'));
-    else if (S.modo === 'mano') partes.push(i18n.t('abrirá «Muévelo tú»'));
-    else partes.push(S.ejemplo ? i18n.t('abrirá el ejemplo «{e}»', { e: i18n.t(EJEMPLOS[S.ejemplo].txt).toLowerCase() }) : i18n.t('abrirá este movimiento'));
+function notaClase(partes) {
+    if (S.modo === 'copia') partes.push(S.copia.n ? i18n.t('el reto {n}', { n: S.copia.n }) : i18n.t('«Copia la gráfica» en libre'));
+    else if (S.modo === 'mano') partes.push(i18n.t('«Muévelo tú»'));
+    else partes.push(S.ejemplo ? i18n.t('el ejemplo «{e}»', { e: i18n.t(EJEMPLOS[S.ejemplo].txt).toLowerCase() }) : i18n.t('este movimiento'));
     partes.push(i18n.t(S.movil === 'coche' ? 'con el coche' : 'con la persona'));
     if (S.ritmo !== 1) partes.push(i18n.t('a ritmo {r}', { r: { 0.25: '¼', 0.5: '½', 2: '2' }[S.ritmo] }));
     if (S.modo !== 'mano' && S.t > 0) partes.push(i18n.t('en pausa en t = {t} s', { t: fx(S.t, 2) }));
-    return i18n.t('Pégalo en el aula virtual o en la ficha: {p}.', { p: partes.join(', ') });
-}
-function abrirEnlace() {
-    const url = urlClase();
-    $('enlace-url').value = url;
-    $('enlace-nota').textContent = notaEnlace();
-    let copiado = false;
-    const marcarCopiado = (ok) => { $('enlace-titulo').textContent = ok ? '✓ ' + i18n.t('Enlace copiado: abre la simulación tal como está ahora') : i18n.t('Enlace para clase: abre la simulación tal como está ahora'); };
-    try {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => { copiado = true; marcarCopiado(true); }, () => marcarCopiado(false));
-        else marcarCopiado(false);
-    } catch (e) { marcarCopiado(false); }
-    marcarCopiado(copiado);
-    anunciar({ tag: 'enlace-' + Date.now(), txt: i18n.t('Enlace para clase preparado.') });
 }
 
 // ═════════ BUCLE ═════════
@@ -1301,9 +1287,7 @@ function iniciarEventos(cv) {
     // paneles
     iniciarPopover('btn-ayuda', 'panel-ayuda');
     iniciarPopover('btn-ecuaciones', 'panel-ecuaciones');
-    iniciarPopover('btn-enlace', 'panel-enlace');
-    $('btn-enlace').addEventListener('click', () => { if (!$('panel-enlace').hidden) abrirEnlace(); });
-    $('btn-copiar-enlace').addEventListener('click', () => { $('enlace-url').select(); try { navigator.clipboard.writeText($('enlace-url').value); } catch (e) { document.execCommand && document.execCommand('copy'); } $('enlace-titulo').textContent = '✓ ' + i18n.t('Enlace copiado: abre la simulación tal como está ahora'); });
+    iniciarEnlaceClase({ ruta: 'cinematica', parametros: parametrosClase, nota: notaClase });
     $('btn-ecuaciones').addEventListener('click', actualizarEcuaciones);
     $('btn-copiar').addEventListener('click', () => {
         const filas = [...$('tabla-valores').querySelectorAll('tr')].map(tr => [...tr.children].map(td => td.textContent).join('\t')).join('\n');
