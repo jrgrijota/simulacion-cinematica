@@ -1251,7 +1251,7 @@ function iniciarEventos(cv) {
         const p = coordsLienzo(e);
         if (S.mano.arrastre) { const V = vista(); S.mano.destino = (p.x - V.pad) / V.PX + PISTA.min; return; }
         if (S.arrastre) { moverInstante(p, S.arrastre); return; }
-        cv.style.cursor = graficaEn(p) ? 'ew-resize' : S.modo === 'mano' && enCalle(p) ? 'grab' : 'default';
+        cv.style.cursor = graficaEn(p) ? 'ew-resize' : S.modo === 'mano' && enCalle(p) ? 'pointer' : 'default';
     });
     const soltarP = () => { S.arrastre = false; S.mano.arrastre = false; };
     cv.addEventListener('pointerup', soltarP); cv.addEventListener('pointercancel', soltarP);
