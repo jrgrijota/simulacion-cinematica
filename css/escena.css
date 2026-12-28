@@ -90,8 +90,8 @@ body .barra-sus .sus-info em { font-style: normal; font-size: .88rem; color: var
 .mandos-cine .selector-ejemplo > span { color: var(--title); }
 .mandos-cine .deslizadores { display: grid; grid-template-columns: repeat(3, calc(var(--u) * 184)) auto; gap: 0 calc(var(--u) * 24); align-items: start; }
 .mandos-cine .fila-slider { height: calc(var(--u) * 22); }
-.mandos-cine .fila-slider label { font-size: calc(var(--u) * var(--l15-5)) !important; }
-.mandos-cine .valor-slider { font-size: calc(var(--u) * var(--l16-5)) !important; }
+.mandos-cine .fila-slider label { font-size: calc(var(--u) * var(--l15)) !important; }
+.mandos-cine .valor-slider { font-size: calc(var(--u) * var(--l15-5)) !important; }
 .mandos-cine .mag-x { color: #c99bff !important; }
 .mandos-cine .mag-v { color: #5ee89a !important; }
 .mandos-cine .mag-a { color: #ff7d8a !important; }
