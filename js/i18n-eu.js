@@ -1,5 +1,9 @@
 // Traducción al euskera de «Gráficas del Movimiento». Claves: texto en español (o clave data-i18n).
 window.I18N_EU = {
+  // Pestañas del móvil girado
+  "Experimento": "Esperimentua",
+  "Explicación": "Azalpena",
+  "Qué se ve": "Zer ikusten da",
 
     // ── Página y cabecera ──
     "Gráficas del Movimiento — Simulación Interactiva": "Mugimenduaren grafikoak — Simulazio interaktiboa",

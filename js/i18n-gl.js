@@ -1,5 +1,9 @@
 // Traducción al gallego de «Gráficas del Movimiento». Claves: texto en español (o clave data-i18n).
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Qué se ve": "Que se ve",
 
     // ── Página y cabecera ──
     "Gráficas del Movimiento — Simulación Interactiva": "Gráficas do movemento — Simulación interactiva",
