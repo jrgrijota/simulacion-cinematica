@@ -1404,8 +1404,9 @@ function colocarSello() {
 // ── Móvil girado (escena-comun v1.6) ─────────────────────────────
 // Lo principal, entero y grande; lo demás, en pestañas (rectángulos en unidades del lienzo de escritorio)
 window.LETRA_APAISADO = true;
+const MANDOS_LADO = ['mandos'];   // en el móvil girado, los mandos de debajo de la escena van a la columna izquierda
 window.VISTAS_APAISADO = [
-    { nombre: 'Experimento', x: 0, y: 0, w: 884, h: 680 },
-    { nombre: 'Explicación', x: 888, y: 0, w: 442, h: 258 },
-    { nombre: 'Gráficas', x: 888, y: 258, w: 442, h: 422 },
+    { nombre: 'Experimento', x: 0, y: 0, w: 884, h: 540, mandos: MANDOS_LADO },
+    { nombre: 'Explicación', x: 888, y: 0, w: 442, h: 258, mandos: MANDOS_LADO },
+    { nombre: 'Gráficas', x: 888, y: 258, w: 442, h: 422, mandos: MANDOS_LADO },
 ];
