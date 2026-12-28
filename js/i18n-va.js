@@ -1,6 +1,10 @@
 // Traducció de la interfície al valencià, norma de l’AVL (s’usa amb ?lang=va). Vegeu js/i18n.js.
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
   "Gráficas del Movimiento — Simulación Interactiva": "Gràfiques del Moviment — Simulació Interactiva",
   "Gráficas del Movimiento": "Gràfiques del Moviment",
   "MRU y MRUA": "MRU i MRUA",
@@ -332,8 +336,8 @@ window.I18N_VA = {
   "Has estado dentro de la franja el {p} % del tiempo. Pulsa «Grabar» para intentarlo otra vez.": "Has estat dins de la franja el {p} % del temps. Prem «Enregistra» per tornar-ho a provar.",
   "Fin de la grabación: 20 s. Pulsa «Grabar» para otra.": "Fi de l’enregistrament: 20 s. Prem «Enregistra» per fer-ne un altre.",
   "MUÉVELO TÚ": "MOU-LO TU",
-  "Arrastra el móvil para que tu punto de la x‑t se quede dentro de la franja. Empieza a grabar en cuanto lo muevas.": "Arrossega el mòbil perquè el teu punt de la x‑t es quede dins de la franja. Comença a enregistrar tan bon punt el moguis.",
-  "Arrastra el móvil por la calle: tienes 20 s. Empieza a grabar en cuanto lo muevas.": "Arrossega el mòbil pel carrer: tens 20 s. Comença a enregistrar tan bon punt el moguis.",
+  "Arrastra el móvil para que tu punto de la x‑t se quede dentro de la franja. Empieza a grabar en cuanto lo muevas.": "Arrossega el mòbil perquè el teu punt de la x‑t es quede dins de la franja. Comença a enregistrar tan bon punt el mogues.",
+  "Arrastra el móvil por la calle: tienes 20 s. Empieza a grabar en cuanto lo muevas.": "Arrossega el mòbil pel carrer: tens 20 s. Comença a enregistrar tan bon punt el mogues.",
   "GRABANDO": "ENREGISTRANT",
   "Quieto: la x‑t se queda horizontal y v = 0.": "Quiet: la x‑t es queda horitzontal i v = 0.",
   "Hacia +x a {v} m/s: la x‑t sube. Cuanto más deprisa, más inclinada.": "Cap a +x a {v} m/s: la x‑t puja. Com més de pressa, més inclinada.",

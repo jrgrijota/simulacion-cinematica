@@ -1,5 +1,9 @@
 // Traducción al catalán de «Gráficas del Movimiento». Claves: texto en español (o clave data-i18n).
 window.I18N_CA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
 
     // ── Página y cabecera ──
     "Gráficas del Movimiento — Simulación Interactiva": "Gràfiques del Moviment — Simulació Interactiva",

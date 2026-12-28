@@ -1,5 +1,9 @@
 // Traducción al gallego de «Gráficas del Movimiento». Claves: texto en español (o clave data-i18n).
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Qué se ve": "Que se ve",
 
     // ── Página y cabecera ──
     "Gráficas del Movimiento — Simulación Interactiva": "Gráficas do movemento — Simulación interactiva",
@@ -182,7 +186,7 @@ window.I18N_GL = {
     "idea-grafica": "Unha gráfica <strong>non é a traxectoria</strong>: o móbil vai sempre en liña recta, aínda que a gráfica suba, baixe ou se curve.",
     "idea-pendiente": "Na x‑t, canto máis <strong>inclinada</strong> está a liña, máis rápido vai o móbil. Horizontal: está parado.",
     "idea-vt": "Na v‑t, unha liña horizontal é velocidade constante (MRU) e unha liña inclinada, aceleración constante (MRUA).",
-    "idea-signo": "Unha velocidade <strong>negativa</strong> significa que vai cara ao sentido negativo do eixe, non que freae. Frea cando v e a teñen <strong>signos contrarios</strong>.",
+    "idea-signo": "Unha velocidade <strong>negativa</strong> significa que vai cara ao sentido negativo do eixe, non que free. Frea cando v e a teñen <strong>signos contrarios</strong>.",
     "idea-cero": "Cando dá a volta, a velocidade vale 0 un instante, pero <strong>a aceleración non é 0</strong>: por iso volve.",
 
     // ── Barra inferior ──
@@ -334,7 +338,7 @@ window.I18N_GL = {
     "Recorre {v} m en cada segundo: las marcas de la cinta quedan igual de separadas y la x‑t es una recta.": "Percorre {v} m cada segundo: as marcas da cinta quedan igual de separadas e a x‑t é unha recta.",
     "VUELVE": "VOLVE",
     "MRU · v negativa y constante": "MRU · v negativa e constante",
-    "Va hacia −x a {v} m/s: cada segundo, x baja {v} m. Velocidad negativa no quiere decir que frene: solo dice el sentido.": "Vai cara −x a {v} m/s: cada segundo, x baixa {v} m. Velocidade negativa non quere dicir que freae: só di o sentido.",
+    "Va hacia −x a {v} m/s: cada segundo, x baja {v} m. Velocidad negativa no quiere decir que frene: solo dice el sentido.": "Vai cara −x a {v} m/s: cada segundo, x baixa {v} m. Velocidade negativa non quere dicir que free: só di o sentido.",
     "ARRANCA": "ARRANCA",
     "MRUA · parte del reposo": "MRUA · sae do repouso",
     "Sale del reposo: cada segundo gana {a} m/s de rapidez. Las marcas de la cinta se van separando.": "Sae do repouso: cada segundo gaña {a} m/s de rapidez. As marcas da cinta van separándose.",
@@ -460,7 +464,7 @@ window.I18N_GL = {
     "pendiente": "pendente",
     "Más simulaciones en simulaciencia.es": "Máis simulacións en simulaciencia.es",
     "Frena y vuelve": "Frea e volve",
-    "Justo en la línea: haz que el coche frene y se pare en la línea del semáforo (x = 32 m).": "Xusto na liña: fai que o coche freae e se pare na liña do semáforo (x = 32 m).",
+    "Justo en la línea: haz que el coche frene y se pare en la línea del semáforo (x = 32 m).": "Xusto na liña: fai que o coche free e se pare na liña do semáforo (x = 32 m).",
     "Ejemplo «Frena en el semáforo»: cambia v₀ o a.": "Exemplo «Frea no semáforo»: cambia v₀ ou a.",
     "Da la vuelta: consigue que el móvil se pare un instante y vuelva, con la aceleración siempre igual.": "Dá a volta: consegue que o móbil se pare un instante e volva, coa aceleración sempre igual.",
     "En MRUA, con v₀ y a de signos contrarios y sin «Se para en v = 0».": "En MRUA, con v₀ e a de signos contrarios e sen «Párase en v = 0».",
