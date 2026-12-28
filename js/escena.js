@@ -473,7 +473,8 @@ function papel(x, y, w, h, o, grande) {
         const wS = w - wt - (grande ? 110 : 70), oS = { fs: grande ? 15 : 12, w: 500, sys: true };
         let sub = o.sub;
         if (anchoT(sub, Object.assign({}, oS, { fs: 11 })) > wS && sub.includes(' · ')) sub = sub.slice(sub.indexOf(' · ') + 3);
-        T(x + (grande ? 22 : 14) + wt + 8, y + (grande ? 30 : 20), sub, { fs: caber(sub, wS, oS), w: 500, c: THEME.fun ? '#4d6b85' : THEME.paperInk, sys: true });
+        const fsS = caber(sub, wS, oS);
+        if (fsS >= (window.LETRA_REAL ? 11 : 9)) T(x + (grande ? 22 : 14) + wt + 8, y + (grande ? 30 : 20), sub, { fs: fsS, w: 500, c: THEME.fun ? '#4d6b85' : THEME.paperInk, sys: true });
     }
 }
 // Capa fija de cada gráfica (papel, título, rejilla, ejes y números) en un lienzo en caché.
